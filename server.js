@@ -1,8 +1,6 @@
 import express from "express";
 
 const app = express();
-const PORT = Number(process.env.PORT) || 8000;
-const HOST = "0.0.0.0";
 
 app.use(express.json({ limit: "2mb" }));
 app.use(express.urlencoded({ extended: true, limit: "2mb" }));
@@ -23,8 +21,8 @@ app.options("*", (req, res) => {
   res.sendStatus(204);
 });
 
-// Koyeb health check & status route
-app.get("/", (req, res) => {
+// Status route
+app.get("/api/health", (req, res) => {
   setCorsHeaders(res);
   res.status(200).json({
     service: "naproxide",
@@ -98,6 +96,12 @@ app.all("/proxy", async (req, res) => {
   }
 });
 
-app.listen(PORT, HOST, () => {
-  console.log(`Naproxide proxy running on http://${HOST}:${PORT}`);
-});
+// Only listen locally; Vercel handles the server lifecycle in production
+if (!process.env.VERCEL) {
+  const PORT = Number(process.env.PORT) || 3000;
+  app.listen(PORT, () => {
+    console.log(`Naproxide running locally on http://localhost:${PORT}`);
+  });
+}
+
+export default app;
